@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoretrofitdemo.model.Todo
+import com.example.todoretrofitdemo.viewmodel.TodoUIState
 import com.example.todoretrofitdemo.viewmodel.TodoViewModel
 
 class MainActivity : ComponentActivity() {
@@ -33,9 +34,25 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+
+@Composable
+fun LoadingScreen(modifier: Modifier = Modifier) {
+    Text(modifier = modifier, text = "Loading")
+}
+
+@Composable
+fun ErrorScreen(modifier: Modifier = Modifier) {
+    Text(modifier = modifier, text = "Error retrieving data from API.")
+}
+
 @Composable
 fun TodoScreen(modifier: Modifier = Modifier, todoViewModel: TodoViewModel = viewModel()) {
-    TodoList(modifier = modifier, todos = todoViewModel.todos)
+    when(val uiState = todoViewModel.todoUIState) {
+        is TodoUIState.Loading -> LoadingScreen(modifier)
+        is TodoUIState.Success -> TodoList(modifier, todos = uiState.todos)
+        is TodoUIState.Error -> ErrorScreen(modifier)
+    }
 }
 
 @Composable

@@ -1,15 +1,25 @@
 package com.example.todoretrofitdemo.viewmodel
 
 import android.util.Log
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoretrofitdemo.model.Todo
 import com.example.todoretrofitdemo.model.TodosApi
 import kotlinx.coroutines.launch
 
+
+sealed interface TodoUIState {
+    data class Success(val todos: List<Todo>) : TodoUIState
+    object Error : TodoUIState
+    object Loading : TodoUIState
+}
 class TodoViewModel: ViewModel() {
-    var todos = mutableStateListOf<Todo>()
+    //var todos = mutableStateListOf<Todo>()
+    var todoUIState: TodoUIState by mutableStateOf(TodoUIState.Loading)
         private set
 
     init {
@@ -18,14 +28,16 @@ class TodoViewModel: ViewModel() {
 
     private fun getTodosList() {
         viewModelScope.launch {
-            var todosApi: TodosApi? = TodosApi.getInstance()
+            var todosApi: TodosApi? = null
 
             try {
                 todosApi = TodosApi.getInstance()
-                todos.clear()
-                todos.addAll(todosApi.getTodos())
+                todoUIState = TodoUIState.Success(todosApi.getTodos())
+                //todos.clear()
+                //todos.addAll(todosApi.getTodos())
             } catch (e: Exception) {
                 Log.d("TODOVIEWMODEL", e.message.toString())
+                todoUIState = TodoUIState.Error
             }
         }
     }
